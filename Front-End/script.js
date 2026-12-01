@@ -13,10 +13,10 @@ let posY = 50;
 const PLAYER_SIZE = 64;
 
 const exclamacaoObj = {
-    x: 520,
-    y: 120,
-    width: 48,
-    height: 64
+    x: 514,
+    y: 108,
+    width: 60,
+    height: 80
 };
 const MARGEM_PROXIMIDADE = 28;
 let caixaAberta = false;
@@ -39,6 +39,64 @@ const MUSICAS_POR_FASE = {
     5: new URL("../assets/Audio/jogo 5.wav", import.meta.url).href
 };
 
+// ===== CENÁRIO: CHÃO =====
+// Duas variações de grama (ficam em assets/Cenário)
+const CHAO_IMAGENS = {
+    1: { src: new URL("../assets/Cenário/grama 1.png", import.meta.url).href, w: 356, h: 357 }, // grama com flores
+    2: { src: new URL("../assets/Cenário/grama 2.png", import.meta.url).href, w: 358, h: 358 }  // grama com pedras
+};
+
+// As imagens de grama têm uma linha escura de 1px na borda; cortamos 2px de cada lado
+const CHAO_CORTE_BORDA = 2;
+const CHAO_TILE = 128;
+
+// Mapa do chão (1 = grama simples, 2 = grama com pedras). Cada tile tem 128x128 px.
+const MAPA_CHAO = [
+    [1, 1, 1, 2, 1, 1, 2],
+    [1, 2, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 2, 1, 1],
+    [2, 1, 1, 1, 1, 2, 1]
+];
+
+// ===== CENÁRIO: ÁRVORES =====
+// box = área real da árvore dentro da imagem: [x0, y0, x1, y1]
+const TIPOS_ARVORE = {
+    verde1:  { src: new URL("../assets/Cenário/image 1.png", import.meta.url).href, w: 458, h: 459, box: [86, 134, 396, 425], mult: 1 },
+    verde2:  { src: new URL("../assets/Cenário/image 5.png", import.meta.url).href, w: 457, h: 460, box: [87, 115, 383, 448], mult: 0.95 },
+    verde3:  { src: new URL("../assets/Cenário/image 6.png", import.meta.url).href, w: 461, h: 460, box: [72, 23, 401, 416],  mult: 0.85 },
+    verde4:  { src: new URL("../assets/Cenário/image 7.png", import.meta.url).href, w: 459, h: 459, box: [59, 83, 360, 430],  mult: 1 },
+    laranja: { src: new URL("../assets/Cenário/image 2.png", import.meta.url).href, w: 458, h: 458, box: [55, 83, 360, 430],  mult: 1 },
+    roxa:    { src: new URL("../assets/Cenário/image 3.png", import.meta.url).href, w: 465, h: 458, box: [57, 82, 362, 429],  mult: 1 },
+    azul:    { src: new URL("../assets/Cenário/image 8.png", import.meta.url).href, w: 459, h: 461, box: [54, 83, 359, 430],  mult: 1 },
+    amarela: { src: new URL("../assets/Cenário/image 4.png", import.meta.url).href, w: 459, h: 456, box: [96, 203, 337, 444], mult: 1.4 }
+};
+
+// Árvores de cada fase (1 verde, 2 laranja, 3 roxa, 4 azul, 5 amarela)
+const ARVORES_POR_FASE = {
+    1: ["verde1", "verde2", "verde3", "verde4"],
+    2: ["laranja"],
+    3: ["roxa"],
+    4: ["azul"],
+    5: ["amarela"]
+};
+
+// As árvores são sorteadas a cada mudança de fase
+const AREA_LARGURA = 792;
+const AREA_ALTURA = 440;
+const NUM_ARVORES = 6;          // quantidade de árvores no mapa
+const ESCALA_ARVORE_MIN = 0.42; // tamanho mínimo
+const ESCALA_ARVORE_MAX = 0.48; // tamanho máximo
+const ESPACO_ENTRE_ARVORES = 40; // distância mínima (px) entre as copas das árvores
+
+// Áreas onde nunca nasce árvore: início do personagem, exclamação e botão de mute
+const ZONAS_SEM_ARVORE = [
+    { x: 20,  y: 20, w: 130, h: 140 },
+    { x: 470, y: 70, w: 150, h: 170 },
+    { x: 730, y: 0,  w: 70,  h: 65 }
+];
+
+let arvoresNoMapa = [];
+
 // Gancho reservado para futura música de fundo antes de iniciar as atividades
 // const MUSICA_FUNDO_INICIAL = null;
 
@@ -57,6 +115,193 @@ function configurarImagemExclamacao() {
     elExclamacao.style.top = `${exclamacaoObj.y}px`;
     elExclamacao.style.width = `${exclamacaoObj.width}px`;
     elExclamacao.style.height = `${exclamacaoObj.height}px`;
+}
+
+// Monta o chão do mapa com as duas variações de grama
+function renderizarChao() {
+    const area = document.getElementById("gameArea");
+    if (!area) return;
+
+    const chaoAntigo = document.getElementById("chaoMapa");
+    if (chaoAntigo) chaoAntigo.remove();
+
+    const chao = document.createElement("div");
+    chao.id = "chaoMapa";
+    chao.className = "chao";
+
+    MAPA_CHAO.forEach((linha) => {
+        linha.forEach((variacao) => {
+            const tile = document.createElement("div");
+            tile.className = "chao-tile";
+            const img = CHAO_IMAGENS[variacao] || CHAO_IMAGENS[1];
+            const escalaX = CHAO_TILE / (img.w - CHAO_CORTE_BORDA * 2);
+            const escalaY = CHAO_TILE / (img.h - CHAO_CORTE_BORDA * 2);
+            tile.style.backgroundImage = `url("${img.src}")`;
+            tile.style.backgroundSize = `${img.w * escalaX}px ${img.h * escalaY}px`;
+            tile.style.backgroundPosition = `${-CHAO_CORTE_BORDA * escalaX}px ${-CHAO_CORTE_BORDA * escalaY}px`;
+            chao.appendChild(tile);
+        });
+    });
+
+    // o chão fica sempre por baixo de todo o resto
+    area.insertBefore(chao, area.firstChild);
+}
+
+function numeroAleatorio(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function retangulosSeSobrepoem(r1, r2) {
+    return (
+        r1.x < r2.x + r2.w &&
+        r1.x + r1.w > r2.x &&
+        r1.y < r2.y + r2.h &&
+        r1.y + r1.h > r2.y
+    );
+}
+
+// Sorteia um layout: posições, tamanhos e tipos, sem sobrepor zonas proibidas e mantendo distância entre as árvores
+function sortearLayoutArvores(tiposDaFase) {
+    const colocadas = [];
+    const zonasProibidas = [
+        ...ZONAS_SEM_ARVORE,
+        { x: posX - 20, y: posY - 20, w: PLAYER_SIZE + 40, h: PLAYER_SIZE + 40 }
+    ];
+
+    for (let i = 0; i < NUM_ARVORES; i++) {
+        for (let tentativa = 0; tentativa < 150; tentativa++) {
+            const tipo = TIPOS_ARVORE[tiposDaFase[Math.floor(Math.random() * tiposDaFase.length)]];
+            const [x0, y0, x1, y1] = tipo.box;
+            const esc = numeroAleatorio(ESCALA_ARVORE_MIN, ESCALA_ARVORE_MAX) * tipo.mult;
+
+            const w = Math.round((x1 - x0) * esc);
+            const h = Math.round((y1 - y0) * esc);
+            const cx = Math.round(numeroAleatorio(w / 2 + 10, AREA_LARGURA - w / 2 - 10));
+            const base = Math.round(numeroAleatorio(h + 10, AREA_ALTURA));
+
+            const caixa = { x: cx - w / 2, y: base - h, w, h };
+            if (zonasProibidas.some((z) => retangulosSeSobrepoem(caixa, z))) continue;
+
+            // copa (um pouco menor que a imagem) mais a distância mínima entre árvores
+            const copaW = w * 0.85;
+            const copaH = h * 0.85;
+            const espaco = {
+                x: cx - copaW / 2 - ESPACO_ENTRE_ARVORES / 2,
+                y: base - h + (h - copaH) / 2 - ESPACO_ENTRE_ARVORES / 2,
+                w: copaW + ESPACO_ENTRE_ARVORES,
+                h: copaH + ESPACO_ENTRE_ARVORES
+            };
+            if (colocadas.some((c) => retangulosSeSobrepoem(espaco, c.espaco))) continue;
+
+            colocadas.push({ tipo, esc, w, h, cx, base, espaco, espelhar: Math.random() < 0.5 });
+            break;
+        }
+    }
+
+    return colocadas;
+}
+
+// Tenta vários sorteios e fica com o que conseguiu colocar mais árvores
+function gerarArvoresAleatorias(tiposDaFase) {
+    let melhor = [];
+    for (let i = 0; i < 20; i++) {
+        const layout = sortearLayoutArvores(tiposDaFase);
+        if (layout.length > melhor.length) melhor = layout;
+        if (melhor.length >= NUM_ARVORES) break;
+    }
+    return melhor;
+}
+
+// Desenha as árvores da fase atual (em posições aleatórias)
+function renderizarArvores() {
+    const area = document.getElementById("gameArea");
+    if (!area) return;
+
+    area.querySelectorAll(".arvore, .arvore-sombra").forEach((el) => el.remove());
+    arvoresNoMapa = [];
+
+    const faseSegura = Math.max(1, Math.min(fase, MAX_FASES));
+    const tipos = ARVORES_POR_FASE[faseSegura];
+
+    gerarArvoresAleatorias(tipos).forEach((arv) => {
+        const { tipo, esc, w, h, cx, base, espelhar } = arv;
+        const [x0, y0] = tipo.box;
+
+        // sombra no chão, embaixo da árvore
+        const larguraSombra = Math.round(w * 0.75);
+        const alturaSombra = Math.max(12, Math.round(larguraSombra * 0.28));
+        const sombra = document.createElement("div");
+        sombra.className = "arvore-sombra";
+        sombra.style.width = `${larguraSombra}px`;
+        sombra.style.height = `${alturaSombra}px`;
+        sombra.style.left = `${Math.round(cx - larguraSombra / 2 + 6)}px`;
+        sombra.style.top = `${base - Math.round(alturaSombra / 2) - 2}px`;
+        area.appendChild(sombra);
+
+        const el = document.createElement("div");
+        el.className = "arvore";
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.left = `${Math.round(cx - w / 2)}px`;
+        el.style.top = `${base - h}px`;
+        el.style.backgroundImage = `url("${tipo.src}")`;
+        el.style.backgroundSize = `${Math.round(tipo.w * esc)}px ${Math.round(tipo.h * esc)}px`;
+        el.style.backgroundPosition = `${-Math.round(x0 * esc)}px ${-Math.round(y0 * esc)}px`;
+        if (espelhar) el.style.transform = "scaleX(-1)";
+        area.appendChild(el);
+
+        // só o tronco (base da árvore) é sólido
+        const largTronco = Math.round(w * 0.25);
+        arvoresNoMapa.push({
+            el,
+            base,
+            x: cx - largTronco / 2,
+            y: base - 12,
+            width: largTronco,
+            height: 12
+        });
+    });
+
+    atualizarProfundidadeArvores();
+}
+
+// Sombra que acompanha o personagem
+function garantirSombraPlayer() {
+    const area = document.getElementById("gameArea");
+    if (!area) return null;
+
+    let sombra = document.getElementById("sombraPlayer");
+    if (!sombra) {
+        sombra = document.createElement("div");
+        sombra.id = "sombraPlayer";
+        sombra.className = "sombra-player";
+        area.appendChild(sombra);
+    }
+    return sombra;
+}
+
+function atualizarSombraPlayer() {
+    const sombra = garantirSombraPlayer();
+    if (!sombra) return;
+
+    sombra.style.left = `${posX + 12}px`;
+    sombra.style.top = `${posY + 43}px`;
+}
+
+function colideComArvore(novoX, novoY) {
+    // usa só a parte dos "pés" do personagem
+    const pe = { x: novoX + 14, y: novoY + 46, w: PLAYER_SIZE - 28, h: 18 };
+    return arvoresNoMapa.some((a) =>
+        pe.x < a.x + a.width &&
+        pe.x + pe.w > a.x &&
+        pe.y < a.y + a.height &&
+        pe.y + pe.h > a.y
+    );
+}
+
+function atualizarProfundidadeArvores() {
+    const pes = posY + PLAYER_SIZE;
+    arvoresNoMapa.forEach((a) => a.el.classList.toggle("na-frente", pes < a.base));
 }
 
 function colideComExclamacao(novoX, novoY) {
@@ -535,6 +780,9 @@ function atualizarInterfaceProgresso() {
     if (btnAvancar) {
         btnAvancar.disabled = (fase >= MAX_FASES);
     }
+
+    // árvores do mapa mudam de acordo com a fase
+    renderizarArvores();
 }
 
 // CONTROLE DE TECLADO E MOVIMENTAÇÃO
@@ -568,18 +816,26 @@ document.addEventListener("keydown", function (event) {
     if ((tecla === "arrowup" || tecla === "w") && posY > 0) proximoY -= 10;
     if ((tecla === "arrowdown" || tecla === "s") && posY < 386) proximoY += 10;
 
-    if (!colideComExclamacao(proximoX, proximoY)) {
+    // evita ficar preso caso já esteja sobre um tronco (ex.: ao trocar de fase)
+    const bloqueadoPorArvore = colideComArvore(proximoX, proximoY) && !colideComArvore(posX, posY);
+
+    if (!colideComExclamacao(proximoX, proximoY) && !bloqueadoPorArvore) {
         posX = proximoX;
         posY = proximoY;
         player.style.left = posX + "px";
         player.style.top = posY + "px";
     }
 
+    atualizarSombraPlayer();
+    atualizarProfundidadeArvores();
     atualizarEstadoInteracao();
 });
 
 // INICIALIZAÇÃO E EVENTOS DE CLIQUE
 document.addEventListener("DOMContentLoaded", () => {
+    renderizarChao();
+    renderizarArvores();
+    atualizarSombraPlayer();
     configurarImagemExclamacao();
     garantirElementoAviso();
     atualizarBotaoMute();

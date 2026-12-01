@@ -219,16 +219,70 @@ main {
     width: 100%;
     max-width: 800px;
     height: 450px;
-    background-color: #024f03;
-    background-image:
-        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-color: #3fae1a;
     border: 4px solid #440bb4;
     border-radius: 10px;
     margin: 20px auto;
     position: relative;
     overflow: hidden;
+}
+
+/* CHÃO DO MAPA (tiles de grama com duas variações) */
+.chao {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, 128px);
+    grid-auto-rows: 128px;
+    z-index: 0;
+    pointer-events: none;
+    /* deixa o chão mais escuro e menos saturado */
+    filter: saturate(0.65) brightness(0.8);
+}
+
+.chao-tile {
+    width: 128px;
+    height: 128px;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+/* SOMBRA DO PERSONAGEM */
+.sombra-player {
+    position: absolute;
+    width: 40px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* SOMBRA DAS ÁRVORES */
+.arvore-sombra {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ÁRVORES DO CENÁRIO */
+.arvore {
+    position: absolute;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* quando o personagem está "atrás" da árvore */
+.arvore.na-frente {
+    z-index: 3;
 }
 
 .btn-mute {
@@ -262,11 +316,11 @@ main {
 }
 
 .ponto-exclamacao {
-    width: 44px;
-    height: 56px;
+    width: 60px;
+    height: 80px;
     position: absolute;
-    left: 520px;
-    top: 120px;
+    left: 514px;
+    top: 108px;
     background-image: url('../assets/exclamacao.png');
     background-size: contain;
     background-repeat: no-repeat;
