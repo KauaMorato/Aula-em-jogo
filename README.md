@@ -23,6 +23,76 @@ Inspirações para o projeto: The Farmer Was Replaced (Steam) e coddy.tech (Brow
 - [x] Arte e Música do Jogo
 - [x] Apresentação
 
+### Extrutura do projeto
+
+````text
+Aula-em-jogo/
+├── .github/workflows/
+|   ├── deploy.yml
+├── Front-End/
+|   ├── .env
+|   ├── documentos.css
+|   ├── documentos.html
+|   ├── index.html
+|   ├── script.js
+|   └── style.css
+├── assets
+|   ├── Audio/
+|   |   ├── jogo 1.wav
+|   |   ├── jogo 2.av
+|   |   ├── jogo 3.wav
+|   |   ├── jogo 4.wav
+|   |   └── jogo 5.wav
+|   ├── Cenário/
+|   |   ├── grama 1.png
+|   |   ├── grama 2.png
+|   |   ├── image 1.png
+|   |   ├── image 2.png
+|   |   ├── image 3.png
+|   |   ├── image 4.png
+|   |   ├── image 5.png
+|   |   ├── image 6.png
+|   |   ├── image 7.png
+|   |   ├── image 8.png
+|   |   └── image 9.png
+|   ├── Colaboradores/
+|   |   ├── Agnaldo.jpg
+|   |   ├── Kauã.jpg
+|   |   ├── Lucas.jpg
+|   |   └── Matheus.jpg
+|   ├── Documentações/
+|   |   ├── Aula 1.pdf
+|   |   ├── Aula 2.pdf
+|   |   ├── Aula 3.pdf
+|   |   ├── Aula 4.pdf
+|   |   └── Aula 5.pdf
+|   ├── Exercícios/
+|   |   ├── Arquivo Base.pdf
+|   |   ├── Exercícios 1.pdf
+|   |   ├── Exercícios 2.pdf
+|   |   ├── Exercícios 3.pdf
+|   |   ├── Exercícios 4.pdf
+|   |   └── Exercícios 5.pdf
+|   ├── fases/
+|   |   ├── fase 1.png
+|   |   ├── fase 2.png
+|   |   ├── fase 3.png
+|   |   ├── fase 4.png
+|   |   └── fase 5.png
+|   ├── exclamacao.png
+|   ├── image-removebg-preview.png
+|   └── pixilart-sprite.png
+├── node_modules/
+├── src/
+|   └── lib/
+|   |   └── supabase.js
+├── LICENSE
+├── README.md
+├── package-lock.json
+├── package.json
+└── vite.config.js
+````
+
 ## Colaboradores 
 
 <table>
