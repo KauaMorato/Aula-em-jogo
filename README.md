@@ -15,12 +15,13 @@ Inspirações para o projeto: The Farmer Was Replaced (Steam) e coddy.tech (Brow
 
 ---
 
-### Projeto em andamento
+### Projeto Concluído 
 
 - [x] Criação do Site
 - [x] Tela de Login / Cadastro
-- [ ] Exercícios
-- [ ] Arte do Jogo
+- [x] Exercícios e Aulas
+- [x] Arte e Música do Jogo
+- [x] Apresentação
 
 ## Colaboradores 
 
