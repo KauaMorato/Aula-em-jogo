@@ -28,7 +28,7 @@ Inspirações para o projeto: The Farmer Was Replaced (Steam) e coddy.tech (Brow
 ````text
 Aula-em-jogo/
 ├── .github/workflows/
-|   ├── deploy.yml
+|   └── deploy.yml
 ├── Front-End/
 |   ├── .env
 |   ├── documentos.css
