@@ -1,7 +1,11 @@
 # Projeto de TCC
-### Neste repositório irá conter todos os conteúdos do meu projeto do TCC para o curso técnico de Desenvolvimento de Sistemas
+### Este repositório contém todos os conteúdos do meu projeto do TCC para o curso técnico de Desenvolvimento de Sistemas
 ![Total Commits](https://img.shields.io/github/commit-activity/t/KauaMorato/Aula-em-jogo?style=for-the-badge&color=brightgreen)
 [![Acessar Site](https://img.shields.io/badge/Acessar%20Site-440bb4?style=for-the-badge)](https://kauamorato.github.io/Aula-em-jogo/)
+
+> [!NOTE]
+> Crie sua conta e comece a aprender programação do zero ao intermediário com Python!
+
 ---
 
 A ideia principal desse projeto surgiu ao longo do período em que estive no terceiro ano do ensino médio cursando Desenvolvimento de Sistemas, ao descobrir que alguns alunos do segundo ano do mesmo curso tem dificuldades com programação em python
@@ -10,12 +14,14 @@ Para resolvermos esse problema, me juntei aos meus amigos para criar um site bem
 
 Inspirações para o projeto: The Farmer Was Replaced (Steam) e coddy.tech (Browser)
 
-> [!NOTE]
-> Crie sua conta e comece a aprender programação do zero ao intermediário
-
 ---
 
-### Projeto Concluído 
+> [!WARNING]
+> Esse projeto foi criado apenas como forma de TCC para finalizar o curso;
+> 
+> O banco de dados não é totalmente seguro, pois qualquer pessoa pode roubar seus dados;
+
+## Projeto Concluído 
 
 - [x] Criação do Site
 - [x] Tela de Login / Cadastro
@@ -23,7 +29,7 @@ Inspirações para o projeto: The Farmer Was Replaced (Steam) e coddy.tech (Brow
 - [x] Arte e Música do Jogo
 - [x] Apresentação
 
-### Extrutura do projeto
+## Estrutura do projeto
 
 ````text
 Aula-em-jogo/
@@ -39,7 +45,7 @@ Aula-em-jogo/
 ├── assets
 |   ├── Audio/
 |   |   ├── jogo 1.wav
-|   |   ├── jogo 2.av
+|   |   ├── jogo 2.wav
 |   |   ├── jogo 3.wav
 |   |   ├── jogo 4.wav
 |   |   └── jogo 5.wav
@@ -93,7 +99,9 @@ Aula-em-jogo/
 └── vite.config.js
 ````
 
-## Colaboradores 
+
+
+# Colaboradores 
 
 <table>
   <tr>
